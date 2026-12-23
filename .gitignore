@@ -23,3 +23,6 @@ Thumbs.db
 
 # Generated proof-of-concept figure
 ml/poc_results.png
+
+# Report figures, recreated by ml/make_figures.py
+ml/figures/

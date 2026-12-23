@@ -1,0 +1,26 @@
+# The one settings file for pre-processing. Training and inspection both read it.
+
+# Geometry (pixels): shorter side resized to `resize`, then a centre square of `crop` is kept
+resize: 256
+crop: 224
+
+# ImageNet statistics (RGB order), because pretrained backbones expect them
+mean: [0.485, 0.456, 0.406]
+std: [0.229, 0.224, 0.225]
+
+# MVTec AD categories in the split index. After adding one, run: ml/make_splits.py
+categories:
+  - bottle
+  - wood
+
+splits:
+  seed: 0
+  train_val_fraction: 0.10  # of train/good, held back to monitor training
+  val_fraction: 0.50        # of each test defect type; the rest is the held-out test
+
+# Training images of Sean's own model only, and off unless asked for
+augmentation:
+  flip_probability: 0.5
+  rotation_degrees: 5  # up to +/- this; above about 8 the filled corners enter the crop
+  brightness: 0.05     # up to +/- this share of full scale
+  contrast: 0.10       # up to +/- this share

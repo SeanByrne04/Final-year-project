@@ -1,27 +1,25 @@
-# Proof of concept: load MVTec AD images and run them through an (untrained) PASS/FAIL classifier
+# Proof of concept: run pre-processed MVTec AD images through an (untrained) PASS/FAIL classifier
 from pathlib import Path
 import random
-import numpy as np
 import torch
 import torch.nn as nn
 import matplotlib.pyplot as plt
 import yaml
-from PIL import Image
 
-paths = yaml.safe_load((Path(__file__).parent / "config" / "paths.yaml").read_text(encoding="utf-8"))
-DATA_DIR = Path(paths["mvtec_root"]) / paths["category"] / "test"
+from dataset import PATHS_FILE, DefectDataset
+from preprocessing import denormalise
+
+category = yaml.safe_load(PATHS_FILE.read_text(encoding="utf-8"))["category"]
 device = "cuda" if torch.cuda.is_available() else "cpu"
 print("Device:", device)
-
-# Collect images: "good" = PASS (0), any defect folder = FAIL (1)
-samples = [(p, 0 if p.parent.name == "good" else 1) for p in DATA_DIR.glob("*/*.png")]
-print(f"Found {len(samples)} images in {DATA_DIR}")
 random.seed(0)
-batch = random.sample(samples, 8)
+torch.manual_seed(0)  # fixes the random weights of the untrained model
 
-# Load + resize to 128x128 tensors
-imgs = [np.asarray(Image.open(p).convert("RGB").resize((128, 128)), dtype=np.float32) / 255 for p, _ in batch]
-x = torch.tensor(np.stack(imgs)).permute(0, 3, 1, 2).to(device)
+# Labels: "good" = PASS (0), any defect = FAIL (1). Uses val, so the held-out test stays unseen
+dataset = DefectDataset(category, "val")
+print(f"Found {len(dataset)} {category} validation images")
+batch = [dataset[i] for i in random.sample(range(len(dataset)), 8)]
+x = torch.stack([item["image"] for item in batch]).to(device)  # (8, 3, 224, 224)
 
 
 model = nn.Sequential(
@@ -36,10 +34,10 @@ with torch.no_grad():
 # Show results
 names = ["PASS", "FAIL"]
 fig, axes = plt.subplots(2, 4, figsize=(10, 5))
-for ax, img, (path, label), pred in zip(axes.flat, imgs, batch, preds):
-    ax.imshow(img)
-    ax.set_title(f"true: {names[label]}\npred: {names[pred]}", fontsize=9)
+for ax, item, pred in zip(axes.flat, batch, preds):
+    ax.imshow(denormalise(item["image"]))
+    ax.set_title(f"true: {names[item['label']]}\npred: {names[pred]}", fontsize=9)
     ax.axis("off")
 plt.tight_layout()
-plt.savefig("ml/poc_results.png")
+plt.savefig(Path(__file__).parent / "poc_results.png")
 plt.show()
