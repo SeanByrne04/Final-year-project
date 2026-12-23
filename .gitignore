@@ -20,3 +20,6 @@ sim/log/
 # OS
 Thumbs.db
 .DS_Store
+
+# Generated proof-of-concept figure
+ml/poc_results.png

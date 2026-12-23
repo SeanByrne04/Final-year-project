@@ -1,0 +1,87 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="empty">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>10 10</size></plane></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.8 0.8 0.8 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Start workspace, left of the robot (grey) -->
+    <model name="workspace_start">
+      <static>true</static>
+      <pose>0.3 0.55 0.075 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.25 0.25 0.15</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.25 0.25 0.15</size></box></geometry>
+          <material><ambient>0.55 0.55 0.55 1</ambient><diffuse>0.55 0.55 0.55 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Middle workspace, in front of the robot (yellow) -->
+    <model name="workspace_mid">
+      <static>true</static>
+      <pose>0.36 0.0 0.075 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.25 0.25 0.15</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.25 0.25 0.15</size></box></geometry>
+          <material><ambient>0.9 0.8 0.2 1</ambient><diffuse>0.9 0.8 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- PASS workspace, right side, nearer the robot (green) -->
+    <model name="workspace_pass">
+      <static>true</static>
+      <pose>0.22 -0.40 0.075 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 0.2 0.15</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 0.2 0.15</size></box></geometry>
+          <material><ambient>0.2 0.7 0.2 1</ambient><diffuse>0.2 0.7 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- FAIL workspace, right side, further out (red) -->
+    <model name="workspace_fail">
+      <static>true</static>
+      <pose>0.44 -0.40 0.075 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 0.2 0.15</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 0.2 0.15</size></box></geometry>
+          <material><ambient>0.8 0.15 0.15 1</ambient><diffuse>0.8 0.15 0.15 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Parts are spawned by the pick_place node, not placed here -->
+  </world>
+</sdf>
