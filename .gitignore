@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+ml/.venv/
+venv/
+
+# Data and models (too big for git)
+ml/data/
+ml/models/
+ml/config/paths.yaml
+*.ckpt
+*.pt
+*.pth
+
+# ROS 2 build output (builds happen in ~/ros2_ws in WSL, but just in case)
+sim/build/
+sim/install/
+sim/log/
+
+# OS
+Thumbs.db
+.DS_Store

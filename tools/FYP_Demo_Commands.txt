@@ -1,0 +1,116 @@
+FYP INTERIM DEMO - COMMAND CHEAT SHEET
+=======================================
+Copy the line under each heading and paste it into the terminal named.
+Assumes: WSL distro "Ubuntu-24.04", ROS 2 workspace at ~/ros2_ws.
+If yours differ, change them below (check the distro name with: wsl -l -v).
+
+
+---------------------------------------
+1. START WSL   (Windows PowerShell or Command Prompt)
+---------------------------------------
+wsl -d Ubuntu-24.04
+
+
+---------------------------------------
+2. SET UP A TERMINAL   (run in EVERY new WSL terminal first)
+---------------------------------------
+cd ~/ros2_ws && source /opt/ros/jazzy/setup.bash && source install/setup.bash
+
+
+---------------------------------------
+3. RUN THE SIMULATION
+---------------------------------------
+TERMINAL 1 - start Gazebo, UR5e, MoveIt 2, RViz and the gripper bridge:
+ros2 launch factory_line factory_line.launch.py
+
+(Wait until Gazebo shows the arm and RViz has loaded, about 20-40 s.)
+
+TERMINAL 2 - run the pick and place / sorting node:
+ros2 run factory_line pick_place
+
+Run the sorting again (Gazebo can stay open) - in Terminal 2:
+ros2 run factory_line pick_place
+
+
+---------------------------------------
+4. OPEN VS CODE ON THE PROJECT   (in a WSL terminal)
+---------------------------------------
+code ~/ros2_ws
+
+Open the node file directly:
+code ~/ros2_ws/src/factory_line/factory_line/pick_place.py
+
+
+---------------------------------------
+5. AFTER EDITING CODE (e.g. changing FLAGS) - REBUILD
+---------------------------------------
+Demo flags to use in pick_place.py (one PASS, one FAIL):
+FLAGS = ['PASS', 'FAIL']
+
+Rebuild just the package, then re-source:
+cd ~/ros2_ws && colcon build --packages-select factory_line && source install/setup.bash
+
+
+---------------------------------------
+6. ML PROOF OF CONCEPT   (Windows PowerShell, NOT WSL)
+---------------------------------------
+Go to the folder that has main.py (replace the path with yours):
+cd C:\path\to\your\ml\project
+
+Activate the virtual environment (if you use one):
+.\venv\Scripts\activate
+
+Run it:
+python main.py
+
+Check the GPU is visible to PyTorch:
+python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))"
+
+
+---------------------------------------
+7. FIRST ARM PROTOTYPE (two-pose motion, if asked)
+---------------------------------------
+TERMINAL 1:
+ros2 launch ur_simulation_gz ur_sim_control.launch.py ur_type:=ur5e
+TERMINAL 2:
+ros2 run arm_control move_arm
+
+
+---------------------------------------
+8. CHECKS (handy if something looks stuck)
+---------------------------------------
+Is Gazebo running? (should print a line ending in /create)
+gz service -l | grep create
+
+List running ROS 2 nodes:
+ros2 node list
+
+List ROS 2 topics:
+ros2 topic list
+
+Watch the arm's joint states:
+ros2 topic echo /joint_states --once
+
+GPU usage (Windows PowerShell):
+nvidia-smi
+
+
+---------------------------------------
+9. STOP / RESET
+---------------------------------------
+Stop the command running in a terminal:
+Ctrl + C
+
+Kill a simulation left running (any WSL terminal):
+pkill -f "gz sim" ; pkill -f "ros2 launch factory_line" ; pkill -f pick_place
+
+Full reset if Gazebo/RViz windows freeze or won't open (Windows PowerShell),
+then start again from step 1:
+wsl --shutdown
+
+
+---------------------------------------
+10. ONE-CLICK OPTION
+---------------------------------------
+Double-click run_factory_line.bat - it does steps 1-3 for you
+(Terminal 1 + Terminal 2 in separate windows).
